@@ -1,0 +1,63 @@
+package satellite;
+
+import java.io.*;
+import java.util.*;
+
+public class Satellite {
+
+    static int[][] oldImage;
+    static int[][] newImage;
+    static int noOfRows, noOfCols;
+
+    public static void main(String[] args) {
+        try {
+            readInputData("input.txt");
+            findBoundingBox();
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+
+    // One method for reading the old and new images
+    static void readInputData(String fileName) throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader(fileName));
+        noOfRows = Integer.parseInt(reader.readLine().trim());
+        noOfCols = Integer.parseInt(reader.readLine().trim());
+        oldImage = readImage(reader);
+        newImage = readImage(reader);
+        reader.close();
+    }
+
+    // Helper method to read image matrix (kept under 7 lines)
+    static int[][] readImage(BufferedReader reader) throws IOException {
+        int[][] image = new int[noOfRows][noOfCols];
+        for (int r = 0; r < noOfRows; r++) {
+            String[] parts = reader.readLine().trim().split("\\s+");
+            for (int c = 0; c < noOfCols; c++) image[r][c] = Integer.parseInt(parts[c]);
+        }
+        return image;
+    }
+
+    // One method for determining x1, x2, y1, y2
+    static void findBoundingBox() {
+        int minX = noOfRows, minY = noOfCols, maxX = -1, maxY = -1;
+        for (int r = 0; r < noOfRows; r++) {
+            for (int c = 0; c < noOfCols; c++) {
+                if (oldImage[r][c] != newImage[r][c]) {
+                    minX = Math.min(minX, r); maxX = Math.max(maxX, r);
+                    minY = Math.min(minY, c); maxY = Math.max(maxY, c);
+                }
+            }
+        }
+        printResult(minX, maxX, minY, maxY);
+    }
+
+    // Print method (kept under 7 lines)
+    static void printResult(int x1, int x2, int y1, int y2) {
+        if (x1 > x2 || y1 > y2) {
+            System.out.println("The two images are the same");
+        } else {
+            System.out.println(x1 + " " + y1 + " " + x2 + " " + y2);
+        }
+    }
+}
